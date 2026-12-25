@@ -40,7 +40,8 @@
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="script">def cat=1+new Random().nextInt(2000)
 vars.put('method','GET')
-vars.put('path',new Random().nextInt(100)&lt;70?'/items?categoryId='+cat:'/categories/'+cat+'/items')
+def filtered=props.getProperty('mode','mvc')=='data-rest'?'/items/search/byCategory?categoryId=':'/items?categoryId='
+vars.put('path',new Random().nextInt(100)&lt;70?filtered+cat:'/categories/'+cat+'/items')
 vars.put('body','')</stringProp>
           </JSR223PreProcessor>
           <hashTree/>
