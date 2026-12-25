@@ -1,0 +1,48 @@
+syntax = "proto3";
+package hotel;
+option java_package = "ma.hotel.grpc";
+option java_multiple_files = true;
+import "google/protobuf/empty.proto";
+message Id { int64 id = 1; }
+message Deleted { bool success = 1; }
+message Client {
+  int64 id = 1;
+  string nom = 2;
+  string email = 3;
+  string notes = 4;
+  string prenom = 5;
+  string telephone = 6;
+}
+message ClientList { repeated Client items = 1; }
+message Chambre {
+  int64 id = 1;
+  string numero = 2;
+  string type = 3;
+  double prix = 4;
+  string notes = 5;
+  optional bool disponible = 6;
+}
+message ChambreList { repeated Chambre items = 1; }
+message Reservation {
+  int64 id = 1;
+  int64 client_id = 2;
+  int64 chambre_id = 3;
+  string debut = 4;
+  string fin = 5;
+  string notes = 6;
+}
+message ReservationList { repeated Reservation items = 1; }
+service HotelService {
+  rpc ListClient(google.protobuf.Empty) returns (ClientList);
+  rpc GetClient(Id) returns (Client);
+  rpc SaveClient(Client) returns (Client);
+  rpc DeleteClient(Id) returns (Deleted);
+  rpc ListChambre(google.protobuf.Empty) returns (ChambreList);
+  rpc GetChambre(Id) returns (Chambre);
+  rpc SaveChambre(Chambre) returns (Chambre);
+  rpc DeleteChambre(Id) returns (Deleted);
+  rpc ListReservation(google.protobuf.Empty) returns (ReservationList);
+  rpc GetReservation(Id) returns (Reservation);
+  rpc SaveReservation(Reservation) returns (Reservation);
+  rpc DeleteReservation(Id) returns (Deleted);
+}

@@ -1,0 +1,5 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>ma.cicd</groupId><artifactId>lab32</artifactId><version>1.0.0</version><packaging>pom</packaging>
+  <modules><module>server_eureka</module><module>client</module><module>car</module><module>gateway</module></modules>
+</project>

@@ -1,0 +1,71 @@
+name: jee-lab26
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-lab_password}
+      MYSQL_DATABASE: books
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  pricing:
+    build: ./pricing-service
+    ports: ["8082:8082"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:8082/actuator/health | grep UP"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  book1:
+    build: ./book-service
+    ports: ["8081:8081"]
+    environment:
+      INSTANCE_ID: book1
+      PRICING_URL: http://pricing:8082
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/books?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-lab_password}
+    depends_on:
+      mysql: {condition: service_healthy}
+      pricing: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:8081/actuator/health | grep UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+  book2:
+    build: ./book-service
+    ports: ["8083:8081"]
+    environment:
+      INSTANCE_ID: book2
+      PRICING_URL: http://pricing:8082
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/books?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-lab_password}
+    depends_on:
+      mysql: {condition: service_healthy}
+      pricing: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:8081/actuator/health | grep UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+  book3:
+    build: ./book-service
+    ports: ["8084:8081"]
+    environment:
+      INSTANCE_ID: book3
+      PRICING_URL: http://pricing:8082
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/books?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-lab_password}
+    depends_on:
+      mysql: {condition: service_healthy}
+      pricing: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:8081/actuator/health | grep UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30

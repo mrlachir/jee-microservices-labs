@@ -1,0 +1,81 @@
+name: jee-lab25
+services:
+  consul:
+    image: hashicorp/consul:1.20
+    command: agent -dev -client=0.0.0.0
+    ports: ["8500:8500"]
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-lab_password}
+    ports: ["3306:3306"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  client:
+    build: ./client
+    ports: ["8088:8088"]
+    environment:
+      CONSUL_HOST: consul
+      SERVICE_HOST: client
+      DB_URL: jdbc:mysql://mysql:3306/Micro_ClientDB?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-lab_password}
+    depends_on:
+      consul: {condition: service_healthy}
+      mysql: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:8088/actuator/health | grep UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+  voiture:
+    build: ./voiture
+    ports: ["8089:8089"]
+    environment:
+      CONSUL_HOST: consul
+      SERVICE_HOST: voiture
+      DB_URL: jdbc:mysql://mysql:3306/Micro_VoitureDB?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-lab_password}
+    depends_on:
+      consul: {condition: service_healthy}
+      mysql: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:8089/actuator/health | grep UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+  gateway:
+    build: ./gateway
+    ports: ["8888:8888"]
+    environment:
+      CONSUL_HOST: consul
+      SERVICE_HOST: gateway
+    depends_on:
+      client: {condition: service_healthy}
+      voiture: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:8888/actuator/health | grep UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    ports: ["8081:80"]
+    environment:
+      PMA_HOST: mysql
+    depends_on:
+      mysql: {condition: service_healthy}
+volumes:
+  mysql-data:

@@ -1,0 +1,18 @@
+server:
+  port: 8888
+spring:
+  application:
+    name: GATEWAY
+  cloud:
+    gateway:
+      routes:
+        - id: client
+          uri: lb://SERVICE-CLIENT
+          predicates: [Path=/api/client/**]
+        - id: car
+          uri: lb://SERVICE-CAR
+          predicates: [Path=/api/car/**]
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

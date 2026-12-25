@@ -1,0 +1,59 @@
+name: jee-lab32
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-lab_password}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  server-eureka:
+    build: ./server_eureka
+    ports: ["8761:8761"]
+    environment:
+      EUREKA_INSTANCE_HOSTNAME: server-eureka
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:8761/actuator/health | grep UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 40
+  client:
+    build: ./client
+    ports: ["8081:8081"]
+    environment:
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://server-eureka:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: client
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/clientservicedb?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-lab_password}
+    depends_on:
+      mysql: {condition: service_healthy}
+      server-eureka: {condition: service_healthy}
+  car:
+    build: ./car
+    ports: ["8082:8082"]
+    environment:
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://server-eureka:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: car
+      CLIENT_URL: http://gateway:8888
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/carservicedb?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-lab_password}
+    depends_on:
+      mysql: {condition: service_healthy}
+      server-eureka: {condition: service_healthy}
+  gateway:
+    build: ./gateway
+    ports: ["8888:8888"]
+    environment:
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://server-eureka:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: gateway
+    depends_on:
+      server-eureka: {condition: service_healthy}
+volumes:
+  mysql-data:

@@ -1,0 +1,7 @@
+extend type Query {
+    findCompteByType(type: TypeCompte!): [Compte!]!
+}
+
+extend type Mutation {
+    deleteCompte(id: ID!): Boolean!
+}
