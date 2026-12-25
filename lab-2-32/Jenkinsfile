@@ -29,6 +29,9 @@ pipeline {
             }
         }
         stage('SonarQube') {
+            environment {
+                LAB_SONAR_URL = "${params.SONAR_HOST_URL ?: 'http://sonarqube:9000'}"
+            }
             steps {
                 dir(env.LAB_DIR) {
                     withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
@@ -36,7 +39,7 @@ pipeline {
                             for module in server_eureka client car gateway; do
                               mvn -B -ntp -f "$module/pom.xml" verify \
                                 org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
-                                -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.token="$SONAR_TOKEN" \
+                                -Dsonar.host.url="$LAB_SONAR_URL" -Dsonar.token="$SONAR_TOKEN" \
                                 -Dsonar.projectKey="lab32-$module" -Dsonar.qualitygate.wait=true || exit 1
                             done
                         '''
